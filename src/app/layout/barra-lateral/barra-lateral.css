@@ -1,0 +1,330 @@
+/* Barra lateral estándar Codaca
+   Colores propios en variables para que otra aplicación pueda copiarla
+   y solo ajustar aquí. */
+:host {
+  --barra-fondo: #1f2329;
+  --barra-fondo-hover: rgba(255, 255, 255, 0.06);
+  --barra-fondo-activa: rgba(255, 255, 255, 0.10);
+  --barra-acento: #e0262e;            /* rojo Codaca: marca la opción activa */
+  --barra-texto: #c9ced6;
+  --barra-texto-fuerte: #ffffff;
+  --barra-titulo: #7d8590;  --barra-ancho: 248px;
+  --barra-ancho-colapsada: 68px;
+
+  display: contents;
+}
+
+.barra {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: var(--barra-ancho);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--barra-fondo);
+  color: var(--barra-texto);
+  overflow-y: auto;
+  overflow-x: hidden;
+  transition: width 0.2s ease;
+}
+
+.barra--colapsada {
+  width: var(--barra-ancho-colapsada);
+}
+
+/* Parte de arriba: usuario + flecha. Misma altura que el encabezado rojo (68px) */
+.barra__arriba {
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.barra__usuario {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Círculo con las iniciales, en rojo Codaca */
+.barra__avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--barra-acento);
+  color: var(--barra-texto-fuerte);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 0 0 3px rgba(224, 38, 46, 0.25);
+}
+
+.barra__usuario-textos {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Nombre y rol: si no caben, se recortan con "…" */
+.barra__usuario-nombre,
+.barra__usuario-detalle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.barra__usuario-nombre {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--barra-texto-fuerte);
+}
+
+.barra__usuario-detalle {
+  font-size: 12px;
+  color: var(--barra-titulo);
+}
+
+/* Colapsada: solo el círculo, y la flecha debajo */
+.barra--colapsada .barra__arriba {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 0 6px;
+}
+
+.barra--colapsada .barra__usuario {
+  flex: none;
+}
+
+.barra--colapsada .barra__usuario-textos {
+  display: none;
+}
+
+/* Botón para colapsar (flecha) */
+.barra__colapsar {
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: var(--radio);
+  color: var(--barra-texto);
+  cursor: pointer;
+}
+
+.barra__colapsar:hover {
+  background: var(--barra-fondo-hover);
+  color: var(--barra-texto-fuerte);
+}
+
+.barra__colapsar svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease;
+}
+
+.barra--colapsada .barra__colapsar {
+  margin-left: 0;
+}
+
+.barra--colapsada .barra__colapsar svg {
+  transform: rotate(180deg);
+}
+
+/* Secciones */
+.barra__secciones {
+  flex: 1;
+}
+
+.barra__seccion {
+  padding: 8px 12px;
+}
+
+.barra__titulo {
+  margin: 8px 12px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--barra-titulo);
+  white-space: nowrap;
+}
+
+/* Colapsada: el título se vuelve una rayita para separar grupos */
+.barra--colapsada .barra__titulo {
+  height: 1px;
+  margin: 10px 8px;
+  overflow: hidden;
+  color: transparent;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Opción (enlace o botón) */
+.barra__opcion {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  margin-bottom: 2px;
+  border: none;
+  border-radius: var(--radio);
+  background: none;
+  color: var(--barra-texto);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.barra__opcion:hover {
+  background: var(--barra-fondo-hover);
+  color: var(--barra-texto-fuerte);
+}
+
+.barra__opcion:focus-visible,
+.barra__colapsar:focus-visible {
+  outline: 2px solid var(--barra-acento);
+  outline-offset: 2px;
+}
+
+.barra__opcion--activa {
+  background: var(--barra-fondo-activa);
+  color: var(--barra-texto-fuerte);
+}
+
+/* Rayita roja a la izquierda de la opción activa */
+.barra__opcion--activa::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--barra-acento);
+}
+
+.barra__icono {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.barra--colapsada .barra__opcion {
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.barra--colapsada .barra__texto {
+  display: none;
+}
+
+/* Pie: volver al Portal y cerrar sesión */
+.barra__pie {
+  padding: 10px 12px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.barra-fondo {
+  display: none;
+}
+
+/* ── Celular y tablet: la barra se esconde y se abre como panel ─────────── */
+@media (max-width: 900px) {
+  .barra,
+  .barra--colapsada {
+    position: fixed;
+    left: 0;
+    z-index: 30;
+    width: min(280px, 85vw);
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+
+  .barra--abierta {
+    transform: translateX(0);
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.35);
+  }
+
+  /* En celular siempre se ve completa (con textos) */
+  .barra__colapsar {
+    display: none;
+  }
+
+  /* El panel del celular siempre muestra el usuario completo */
+  .barra--colapsada .barra__arriba {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 0 10px 0 16px;
+  }
+
+  .barra--colapsada .barra__usuario {
+    flex: 1;
+  }
+
+  .barra--colapsada .barra__usuario-textos {
+    display: flex;
+  }
+
+  .barra--colapsada .barra__titulo {
+    height: auto;
+    margin: 8px 12px 6px;
+    color: var(--barra-titulo);
+    background: none;
+  }
+
+  .barra--colapsada .barra__opcion {
+    justify-content: flex-start;
+    padding: 10px 12px;
+  }
+
+  .barra--colapsada .barra__texto {
+    display: inline;
+  }
+
+  .barra__secciones {
+    padding-top: 12px;
+  }
+
+  /* Sin usuario y sin flecha, la parte de arriba no hace falta */
+  .barra__arriba:not(:has(.barra__usuario)) {
+    display: none;
+  }
+
+  .barra-fondo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    background: rgba(0, 0, 0, 0.45);
+  }
+}

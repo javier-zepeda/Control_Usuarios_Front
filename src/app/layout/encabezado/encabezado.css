@@ -1,0 +1,145 @@
+.encabezado {
+  background: var(--rojo);
+  color: var(--blanco);
+}
+
+.encabezado__contenido {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.encabezado__izquierda {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Botón ☰: solo en pantallas pequeñas, donde la barra lateral se esconde */
+.encabezado__menu {
+  display: none;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin-left: -8px;
+  background: none;
+  border: none;
+  border-radius: var(--radio);
+  color: var(--blanco);
+  cursor: pointer;
+}
+
+.encabezado__menu:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.encabezado__menu svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Logo + nombre de la aplicación */
+.encabezado__marca {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--blanco);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.encabezado__logo {
+  height: 40px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.encabezado__separador {
+  width: 1px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.encabezado__app {
+  font-size: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  /* Si no cabe, se recorta con "…" en lugar de encimarse con el usuario */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Usuario actual */
+.encabezado__usuario {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.encabezado__inicial {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* En computadora el usuario ya se ve arriba de la barra lateral */
+@media (min-width: 901px) {
+  .encabezado__usuario--en-barra {
+    display: none;
+  }
+}
+
+/* Mismo ancho en el que se esconde la barra lateral (barra-lateral.css) */
+@media (max-width: 900px) {
+  .encabezado__menu {
+    display: flex;
+  }
+
+  .encabezado__nombre {
+    display: none;
+  }
+}
+
+/* Celular: logo más pequeño y sin separador */
+@media (max-width: 640px) {
+  .encabezado__contenido {
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  .encabezado__marca {
+    gap: 10px;
+  }
+
+  .encabezado__logo {
+    height: 26px;
+  }
+
+  .encabezado__separador {
+    display: none;
+  }
+
+  .encabezado__app {
+    font-size: 15px;
+  }
+}

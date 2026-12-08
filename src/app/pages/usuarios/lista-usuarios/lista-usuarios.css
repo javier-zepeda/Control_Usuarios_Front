@@ -1,0 +1,143 @@
+/* Solo de la lista de usuarios (lo compartido está en ../../compartido.css) */
+
+.lista-v2 {
+  padding: 16px 18px;
+}
+
+/* ── Búsqueda y filtros ────────────────────────────────────────────────── */
+.lista-v2__filtros {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.lista-v2__busqueda {
+  position: relative;
+  flex: 1 1 260px;
+}
+
+.lista-v2__lupa {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: var(--texto-tenue);
+}
+
+.lista-v2__busqueda input,
+.lista-v2__filtros select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  font-family: inherit;
+  font-size: 15px;
+  background: var(--blanco);
+}
+
+.lista-v2__busqueda input {
+  padding-left: 36px;
+}
+
+.lista-v2__filtros select {
+  width: auto;
+}
+
+.lista-v2__busqueda input:focus,
+.lista-v2__filtros select:focus {
+  outline: none;
+  border-color: var(--rojo-intenso);
+}
+
+.lista-v2__total {
+  margin: 8px 0 4px;
+  font-size: 13px;
+  color: var(--texto-tenue);
+}
+
+.lista-v2__vacio {
+  margin: 0;
+  padding: 40px 0;
+  text-align: center;
+  color: var(--texto-secundario);
+}
+
+/* ── Una persona por renglón ───────────────────────────────────────────── */
+.personas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.persona {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--borde-suave);
+  border-radius: var(--radio);
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.persona:hover {
+  background: #fafafa;
+}
+
+li:last-child .persona {
+  border-bottom: none;
+}
+
+.persona--inactiva .persona__nombre {
+  color: var(--texto-tenue);
+}
+
+.persona__datos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.persona__nombre {
+  font-weight: 500;
+}
+
+.persona__correo {
+  font-size: 13px;
+  color: var(--texto-tenue);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.persona__aplicaciones {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 50%;
+}
+
+.persona__flecha {
+  font-size: 22px;
+  color: var(--texto-tenue);
+}
+
+/* En celular las aplicaciones bajan debajo del nombre */
+@media (max-width: 640px) {
+  .persona {
+    flex-wrap: wrap;
+  }
+
+  .persona__aplicaciones {
+    order: 3;
+    max-width: none;
+    justify-content: flex-start;
+    width: 100%;
+    padding-left: 54px;
+  }
+}

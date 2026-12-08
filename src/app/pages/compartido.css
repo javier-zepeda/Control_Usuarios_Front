@@ -1,0 +1,540 @@
+/* Estilos compartidos por las pantallas (usuarios, roles...). Copiados de Pases: mantenimiento.css y administracion.css */
+
+/* ── Título ─────────────────────────────────────────────────────────────── */
+.cabecera {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.cabecera__titulo {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.cabecera__subtitulo {
+  margin: 4px 0 0;
+  color: var(--texto-secundario);
+}
+
+/* ── Filtros: estado + búsqueda ─────────────────────────────────────────── */
+.filtros {
+  padding: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filtros__estados {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--blanco);
+  color: var(--texto-secundario);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--rojo-intenso);
+  color: var(--rojo-intenso);
+}
+
+.chip--activo,
+.chip--activo:hover {
+  background: var(--rojo-intenso);
+  border-color: var(--rojo-intenso);
+  color: var(--blanco);
+}
+
+.filtros__busqueda {
+  flex: 0 1 320px;
+}
+
+.filtros__busqueda input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.filtros__busqueda input:focus {
+  outline: none;
+  border-color: var(--rojo-intenso);
+  box-shadow: 0 0 0 3px rgba(204, 34, 41, 0.12);
+}
+
+/* ── Avisos ─────────────────────────────────────────────────────────────── */
+.aviso-pantalla {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.aviso-pantalla__cerrar {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.vacio {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--texto-secundario);
+}
+
+/* ── Tabla ──────────────────────────────────────────────────────────────── */
+.resultados {
+  overflow: hidden;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla th {
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--blanco);
+  background: var(--rojo-intenso);
+  white-space: nowrap;
+}
+
+.tabla td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--borde-suave);
+  vertical-align: middle;
+}
+
+.tabla tr:last-child td {
+  border-bottom: none;
+}
+
+.tabla__inactiva td {
+  color: var(--texto-tenue);
+}
+
+.tabla__nombre {
+  font-weight: 500;
+}
+
+.tabla__tenue {
+  display: block;
+  font-size: 13px;
+  color: var(--texto-tenue);
+}
+
+.tabla__numero {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Botones pequeños de cada fila */
+.acciones-fila {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.acciones-fila .boton {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+/* Activa / Inactiva (mismos colores que Autorizado / Anulado) */
+.estado--activo {
+  color: var(--autorizado);
+  background: var(--autorizado-fondo);
+}
+
+.estado--inactivo {
+  color: var(--texto-secundario);
+  background: var(--borde-suave);
+}
+
+/* ── Diálogo del formulario ─────────────────────────────────────────────── */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.formulario .errores ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+.campo__ayuda {
+  font-size: 13px;
+  color: var(--texto-tenue);
+}
+
+
+
+/* ── Celular: cada fila se ve como una tarjeta ──────────────────────────── */
+@media (max-width: 800px) {
+  .tabla thead {
+    display: none;
+  }
+
+  .tabla,
+  .tabla tbody,
+  .tabla tr,
+  .tabla td {
+    display: block;
+    width: 100%;
+  }
+
+  .tabla tr {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--borde);
+  }
+
+  .tabla td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    border: none;
+    text-align: right;
+  }
+
+  .tabla td::before {
+    content: attr(data-etiqueta);
+    color: var(--texto-tenue);
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .acciones-fila {
+    padding-top: 8px;
+  }
+
+  .filtros__busqueda {
+    flex: 1 1 100%;
+  }
+}
+.filtros__selectores {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filtros__selectores select {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  font-family: inherit;
+  font-size: 15px;
+  background: var(--blanco);
+}
+
+.total {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--texto-secundario);
+}
+
+.etiqueta-usted {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--borde-suave);
+  color: var(--texto-secundario);
+}
+
+.advertencia-fila {
+  display: block;
+  font-size: 13px;
+  color: var(--advertencia);
+}
+
+/* ── Formularios con casillas ───────────────────────────────────────────── */
+.dialogo--ancho {
+  max-width: 680px;
+}
+
+
+.grupo-casillas {
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.grupo-casillas legend {
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.casilla-descrita,
+.casilla-simple {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.casilla-descrita input,
+.casilla-simple input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--rojo-intenso);
+}
+
+.casilla-descrita__texto {
+  display: block;
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+.casilla-simple--fija {
+  cursor: default;
+  color: var(--texto-secundario);
+}
+
+/* =============================================================================
+   Tarjetas, círculos con iniciales, pastillas y resumen (Usuarios, Ficha, Roles)
+   ============================================================================= */
+
+/* ── Título de la pantalla ─────────────────────────────────────────────── */
+.titulo-pantalla {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 26px;
+}
+
+/* ── Colores para círculos y etiquetas (el mismo id, el mismo color) ───── */
+.color-0 { background: #e8eefc; color: #2f4fb3; }
+.color-1 { background: #e3f4ee; color: #12735a; }
+.color-2 { background: #fdeee4; color: #a54d12; }
+.color-3 { background: #f1e9fb; color: #6b3fb0; }
+.color-4 { background: #fdeaf0; color: #a3305a; }
+.color-5 { background: #e6f3f8; color: #1d6683; }
+
+/* ── Círculo con iniciales ─────────────────────────────────────────────── */
+.avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.avatar--grande {
+  width: 64px;
+  height: 64px;
+  font-size: 22px;
+}
+
+.avatar--apagado {
+  background: var(--borde-suave);
+  color: var(--texto-tenue);
+}
+
+/* ── Etiquetas redondas ────────────────────────────────────────────────── */
+.pastilla {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pastilla--gris { background: var(--borde-suave); color: var(--texto-secundario); }
+.pastilla--verde { background: var(--autorizado-fondo); color: var(--autorizado); }
+.pastilla--ambar { background: var(--advertencia-fondo); color: var(--advertencia); }
+.pastilla--azul { background: var(--info-fondo); color: var(--info); }
+
+/* ── Números de resumen ────────────────────────────────────────────────── */
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.resumen__numero {
+  padding: 14px 16px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  background: var(--blanco);
+  text-align: left;
+  font-family: inherit;
+  color: var(--texto);
+}
+
+button.resumen__numero {
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+button.resumen__numero:hover {
+  border-color: var(--rojo-intenso);
+}
+
+.resumen__numero--elegido {
+  border-color: var(--rojo-intenso);
+  box-shadow: 0 0 0 2px rgba(204, 34, 41, 0.15);
+}
+
+.resumen__numero--aviso {
+  background: var(--advertencia-fondo);
+  border-color: #f3dca5;
+}
+
+.resumen__etiqueta {
+  display: block;
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+.resumen__valor {
+  display: block;
+  margin-top: 2px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* ── Bloque punteado para "agregar" ────────────────────────────────────── */
+.agregar {
+  width: 100%;
+  padding: 16px;
+  border: 2px dashed var(--borde);
+  border-radius: var(--radio-grande);
+  background: transparent;
+  color: var(--texto-secundario);
+  font-family: inherit;
+  font-size: 15px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.agregar:hover {
+  border-color: var(--rojo-intenso);
+  color: var(--rojo-intenso);
+}
+
+/* ── Barra de "cambios sin guardar" ────────────────────────────────────── */
+.por-guardar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radio);
+  background: var(--advertencia-fondo);
+  color: var(--advertencia);
+  font-size: 14px;
+}
+
+.por-guardar__texto {
+  flex: 1;
+  min-width: 140px;
+}
+
+/* ── Actividad como línea de tiempo ────────────────────────────────────── */
+.actividad {
+  margin: 0;
+  padding: 0 0 0 16px;
+  list-style: none;
+  border-left: 2px solid var(--borde);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.actividad__punto {
+  position: relative;
+  font-size: 14px;
+}
+
+.actividad__punto::before {
+  content: '';
+  position: absolute;
+  left: -22px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--blanco);
+  border: 2px solid var(--rojo-intenso);
+}
+
+.actividad__fecha {
+  display: block;
+  font-size: 12px;
+  color: var(--texto-tenue);
+  font-variant-numeric: tabular-nums;
+}
+
+.actividad__autor {
+  display: block;
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+
+/* ── Tarjeta de sección con título ─────────────────────────────────────── */
+.panel {
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.panel__titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 16px;
+}
+
+.panel__titulo-extra {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--texto-tenue);
+}

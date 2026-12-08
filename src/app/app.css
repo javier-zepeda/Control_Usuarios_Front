@@ -1,0 +1,57 @@
+/* Barra lateral a la izquierda; encabezado y pantalla a la derecha */
+.estructura {
+  display: flex;
+  min-height: 100vh;
+}
+
+.estructura__principal {
+  flex: 1;
+  min-width: 0;   /* evita que tablas anchas empujen la página hacia los lados */
+}
+
+/* Pantallas de aviso al abrir la aplicación (cargando, sin acceso, error) */
+.pantalla-aviso {
+  max-width: 520px;
+  margin: 64px auto;
+  padding: 32px 28px;
+  text-align: center;
+  color: var(--texto-secundario);
+}
+
+.pantalla-aviso h1 {
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.pantalla-aviso p {
+  margin: 0 0 20px;
+}
+
+/* Círculo que gira mientras carga */
+.pantalla-aviso__girador {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 16px;
+  border: 4px solid rgba(204, 34, 41, 0.2);
+  border-top-color: var(--rojo-intenso);
+  border-radius: 50%;
+  animation: girar 0.9s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Correo con el que entró (pantalla "sin acceso") */
+.pantalla-aviso__nota {
+  font-size: 14px;
+}
+
+.pantalla-aviso__botones {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}

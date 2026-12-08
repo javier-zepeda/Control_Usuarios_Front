@@ -1,0 +1,27 @@
+<header class="encabezado">
+  <div class="encabezado__contenido">
+
+    <div class="encabezado__izquierda">
+      <!-- Solo con sesión y en pantallas pequeñas (ver CSS) -->
+      @if (sesion.nombreUsuario()) {
+        <button type="button" class="encabezado__menu" (click)="abrirMenu.emit()" aria-label="Abrir menú">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+      }
+
+      <a class="encabezado__marca" routerLink="/usuarios">
+        <img src="img/logo-codaca-blanco.png" alt="Grupo Codaca" class="encabezado__logo">
+        <span class="encabezado__separador" aria-hidden="true"></span>
+        <span class="encabezado__app">Control de Usuarios</span>
+      </a>
+    </div>
+
+    @if (sesion.nombreUsuario()) {
+      <span class="encabezado__usuario" [class.encabezado__usuario--en-barra]="usuarioEnBarra()" [title]="sesion.nombreUsuario()">
+        <span class="encabezado__inicial" aria-hidden="true">{{ sesion.iniciales() }}</span>
+        <span class="encabezado__nombre">{{ sesion.nombreUsuario() }}</span>
+      </span>
+    }
+
+  </div>
+</header>

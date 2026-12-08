@@ -1,0 +1,222 @@
+<div class="contenedor">
+
+  <a class="boton boton--secundario volver" routerLink="/usuarios">← Volver a usuarios</a>
+
+  @if (errorCarga()) {
+    <div class="aviso aviso--error aviso-pantalla">
+      {{ errorCarga() }}
+      <button type="button" class="boton boton--secundario" (click)="cargarTodo()">Reintentar</button>
+    </div>
+  } @else if (cargando() || usuario() === null) {
+    <div class="tarjeta vacio">Cargando usuario…</div>
+  } @else {
+    @let datos = usuario()!;
+
+    <!-- Encabezado de la persona -->
+    <section class="tarjeta persona-v2">
+      <span class="avatar avatar--grande" [class]="datos.activo ? color(datos.id) : 'avatar--apagado'">
+        {{ iniciales(datos.nombre) }}
+      </span>
+
+      <div class="persona-v2__datos">
+        @if (editandoNombre()) {
+          <form class="persona-v2__nombre-form" (ngSubmit)="guardarNombre()">
+            <label for="nombre-v2" class="solo-lector">Nombre</label>
+            <input id="nombre-v2" name="nombre" type="text" [(ngModel)]="nombreEditado">
+            <button type="submit" class="boton boton--principal" [disabled]="guardando() || !hayNombreNuevo()">Guardar</button>
+            <button type="button" class="boton boton--secundario" (click)="cancelarEdicionNombre()">Cancelar</button>
+          </form>
+        } @else {
+          <h1 class="titulo-pantalla">
+            {{ datos.nombre }}
+            @if (puedeEditar()) {
+              <button type="button" class="lapiz" (click)="abrirEdicionNombre()" aria-label="Cambiar el nombre" title="Cambiar el nombre">✎</button>
+            }
+           
+          </h1>
+        }
+        <p class="persona-v2__correo">
+          {{ datos.correo }}
+          @if (datos.es_usted) {
+            <span class="pastilla pastilla--azul">Usted</span>
+          }
+        </p>
+      </div>
+
+      <div class="persona-v2__estado">
+        @if (datos.activo) {
+          <span class="pastilla pastilla--verde">● Activo</span>
+        } @else {
+          <span class="pastilla pastilla--gris">● Inactivo</span>
+        }
+        <!-- Nadie se desactiva a sí mismo (el back también lo impide) -->
+        @if (puedeEditar() && !(datos.activo && datos.es_usted)) {
+          <button type="button" class="boton"
+                  [class.boton--peligro]="datos.activo" [class.boton--exito]="!datos.activo"
+                  [disabled]="guardando()" (click)="pedirCambioDeEstado()">
+            {{ datos.activo ? 'Desactivar' : 'Activar' }}
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (!datos.activo) {
+      <div class="aviso aviso--advertencia aviso-pantalla">
+        Está inactivo: no puede entrar a ninguna aplicación, aunque conserve sus roles.
+      </div>
+    }
+
+    @if (avisoDe(null); as avisoActual) {
+      <div class="aviso aviso-pantalla" role="status"
+           [class.aviso--exito]="avisoActual.tipo === 'exito'"
+           [class.aviso--error]="avisoActual.tipo === 'error'"
+           [class.aviso--info]="avisoActual.tipo === 'info'">
+        {{ avisoActual.texto }}
+        <button type="button" class="aviso-pantalla__cerrar" (click)="aviso.set(null)" aria-label="Cerrar aviso">✕</button>
+      </div>
+    }
+
+    <div class="ficha-v2">
+
+      <!-- Aplicaciones y roles -->
+      <div>
+        <p class="ficha-v2__ayuda">
+          Aplicaciones y roles
+          @if (puedeAsignar()) {
+            · un clic prende o apaga cada rol
+          }
+        </p>
+
+        @for (bloque of bloques(); track bloque.id) {
+          <section class="tarjeta app-v2" [class.app-v2--nueva]="bloque.esNuevo">
+            <div class="app-v2__cabecera">
+              <span class="app-v2__marca" [class]="color(bloque.id)" aria-hidden="true">{{ bloque.nombre.charAt(0) }}</span>
+              <h2 class="app-v2__nombre">{{ bloque.nombre }}</h2>
+              @if (bloque.esNuevo) {
+                <span class="pastilla pastilla--azul">Acceso nuevo</span>
+              }
+              <span class="app-v2__cuenta">{{ bloque.rolesMarcados.length }} rol(es)</span>
+            </div>
+
+            @if (bloque.motivoBloqueo) {
+              <p class="app-v2__nota">🔒 {{ bloque.motivoBloqueo }}</p>
+            }
+
+            @if (bloque.casillas.length === 0) {
+              <p class="app-v2__nota">Esta aplicación no tiene roles activos.</p>
+            } @else {
+              <div class="roles-v2" role="group" [attr.aria-label]="'Roles en ' + bloque.nombre">
+                @for (rol of bloque.casillas; track rol.id) {
+                  <button type="button" class="rol-v2"
+                          [class.rol-v2--prendido]="bloque.rolesMarcados.includes(rol.id)"
+                          [attr.aria-pressed]="bloque.rolesMarcados.includes(rol.id)"
+                          [disabled]="!sePuedeCambiar(bloque)"
+                          [title]="rol.descripcion || ''"
+                          (click)="alternarRol(bloque, rol.id)">
+                    <span class="rol-v2__marca" aria-hidden="true">{{ bloque.rolesMarcados.includes(rol.id) ? '✓' : '+' }}</span>
+                    {{ rol.nombre }}
+                    @if (!rol.activo) {
+                      <span class="rol-v2__inactivo">(inactivo)</span>
+                    }
+                  </button>
+                }
+              </div>
+            }
+
+            @if (avisoDe(bloque.id); as avisoActual) {
+              <div class="aviso app-v2__aviso" role="status"
+                   [class.aviso--exito]="avisoActual.tipo === 'exito'"
+                   [class.aviso--error]="avisoActual.tipo === 'error'"
+                   [class.aviso--info]="avisoActual.tipo === 'info'">
+                {{ avisoActual.texto }}
+              </div>
+            }
+
+            <!-- Barra de guardar: solo cuando hay algo que guardar -->
+            @if (bloque.hayCambios || bloque.esNuevo) {
+              <div class="por-guardar">
+                <span class="por-guardar__texto">
+                  {{ bloque.esNuevo ? 'Elija al menos un rol para dar el acceso' : 'Tiene cambios sin guardar' }}
+                </span>
+                <button type="button" class="boton boton--secundario" [disabled]="guardando()" (click)="descartar(bloque)">
+                  {{ bloque.esNuevo ? 'Cancelar' : 'Deshacer' }}
+                </button>
+                <button type="button" class="boton boton--principal"
+                        [disabled]="guardando() || !bloque.hayCambios || (bloque.esNuevo && bloque.rolesMarcados.length === 0)"
+                        (click)="guardarRoles(bloque)">
+                  {{ guardando() ? 'Guardando…' : 'Guardar' }}
+                </button>
+              </div>
+            } @else if (sePuedeCambiar(bloque)) {
+              <div class="app-v2__pie">
+                <button type="button" class="enlace-peligro" [disabled]="guardando()" (click)="pedirQuitarAcceso(bloque)">
+                  Quitar acceso a {{ bloque.nombre }}
+                </button>
+              </div>
+            }
+          </section>
+        }
+
+        @if (bloques().length === 0) {
+          <div class="tarjeta vacio">No tiene acceso a ninguna aplicación.</div>
+        }
+
+        <!-- Dar acceso a otra aplicación -->
+        @if (puedeAsignar() && aplicacionesParaAgregar().length > 0) {
+          @if (eligiendoAplicacion()) {
+            <div class="tarjeta app-v2 app-v2--eligiendo">
+              <label for="agregar-v2" class="app-v2__nombre">¿A qué aplicación le da acceso?</label>
+              <div class="app-v2__eleccion">
+                <select id="agregar-v2" #selector [disabled]="guardando()" (change)="agregarAplicacion(selector.value)">
+                  <option value="">Elija una aplicación…</option>
+                  @for (aplicacion of aplicacionesParaAgregar(); track aplicacion.id) {
+                    <option [value]="aplicacion.id">{{ aplicacion.nombre }}</option>
+                  }
+                </select>
+                <button type="button" class="boton boton--secundario" (click)="eligiendoAplicacion.set(false)">Cancelar</button>
+              </div>
+            </div>
+          } @else {
+            <button type="button" class="agregar" [disabled]="guardando()" (click)="eligiendoAplicacion.set(true)">
+              ＋ Dar acceso a otra aplicación
+            </button>
+          }
+        }
+      </div>
+
+      <!-- Actividad (bitácora) -->
+      @if (puedeVerBitacora()) {
+        <aside class="tarjeta panel ficha-v2__actividad">
+          <h2 class="panel__titulo">Actividad</h2>
+          @if (cambios().length === 0) {
+            <p class="app-v2__nota">Todavía no hay cambios registrados.</p>
+          } @else {
+            <ol class="actividad">
+              @for (cambio of cambios(); track cambio.id) {
+                <li class="actividad__punto">
+                  <span class="actividad__fecha">{{ fecha(cambio.fecha) }}</span>
+                  {{ cambio.descripcion }}
+                  <span class="actividad__autor">por {{ cambio.usuario_nombre || cambio.correo }}</span>
+                </li>
+              }
+            </ol>
+          }
+        </aside>
+      }
+    </div>
+  }
+</div>
+
+<!-- Ventana de confirmación -->
+@if (confirmacion(); as pregunta) {
+  <div class="fondo-dialogo" (click)="confirmacion.set(null)">
+    <div class="dialogo" role="dialog" aria-labelledby="titulo-confirmar-v2" (click)="$event.stopPropagation()">
+      <h2 id="titulo-confirmar-v2" class="dialogo__titulo">{{ pregunta.titulo }}</h2>
+      <p>{{ pregunta.texto }}</p>
+      <div class="dialogo__botones">
+        <button type="button" class="boton boton--secundario" (click)="confirmacion.set(null)">Cancelar</button>
+        <button type="button" class="boton boton--principal" (click)="confirmar()">{{ pregunta.boton }}</button>
+      </div>
+    </div>
+  </div>
+}

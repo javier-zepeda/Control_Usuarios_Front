@@ -1,0 +1,156 @@
+<div class="contenedor">
+
+  <!-- Título -->
+  <div class="cabecera">
+    <div>
+      <h1 class="cabecera__titulo">Bitácora</h1>
+      <p class="cabecera__subtitulo">Quién cambió qué, y cuándo</p>
+    </div>
+  </div>
+
+  <!-- Filtros: cada cambio cambia la URL y se vuelve a pedir al back -->
+  <section class="tarjeta filtros filtros-bitacora" aria-label="Filtros">
+    <div class="filtro">
+      <label for="filtro-desde">Desde</label>
+      <input id="filtro-desde" type="date" [value]="desde() ?? ''"
+             (change)="cambiarFiltro('desde', $any($event.target).value)">
+    </div>
+
+    <div class="filtro">
+      <label for="filtro-hasta">Hasta</label>
+      <input id="filtro-hasta" type="date" [value]="hasta() ?? ''"
+             (change)="cambiarFiltro('hasta', $any($event.target).value)">
+    </div>
+
+    <div class="filtro">
+      <label for="filtro-aplicacion">Aplicación</label>
+      <select id="filtro-aplicacion" (change)="cambiarFiltro('aplicacion', $any($event.target).value)">
+        <option value="">Todas</option>
+        @for (app of aplicaciones(); track app.id) {
+          <option [value]="app.id" [selected]="app.id === filtros().aplicacionId">{{ app.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filtro">
+      <label for="filtro-accion">Acción</label>
+      <select id="filtro-accion" (change)="cambiarFiltro('accion', $any($event.target).value)">
+        <option value="">Todas</option>
+        @for (opcion of acciones; track opcion.codigo) {
+          <option [value]="opcion.codigo" [selected]="opcion.codigo === filtros().accion">{{ opcion.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    @if (puedeVerUsuarios()) {
+      <div class="filtro">
+        <label for="filtro-usuario">Hecho por</label>
+        <select id="filtro-usuario" (change)="cambiarFiltro('usuario', $any($event.target).value)">
+          <option value="">Cualquiera</option>
+          @for (persona of usuarios(); track persona.id) {
+            <option [value]="persona.id" [selected]="persona.id === filtros().usuarioId">{{ persona.nombre }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    <button type="button" class="boton boton--secundario filtros-bitacora__limpiar" (click)="limpiarFiltros()">
+      Limpiar
+    </button>
+  </section>
+
+  <!-- Resultados -->
+  @if (errorCarga()) {
+    <div class="aviso aviso--error aviso-pantalla">
+      {{ errorCarga() }}
+      <button type="button" class="boton boton--secundario" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (cargando() && registros().length === 0) {
+    <div class="tarjeta vacio">Cargando cambios…</div>
+  } @else if (registros().length === 0) {
+    <div class="tarjeta vacio">No hay cambios con estos filtros.</div>
+  } @else {
+    <p class="total">{{ total() }} cambio(s)</p>
+
+    <section class="tarjeta resultados" [class.resultados--cargando]="cargando()">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Cambio</th>
+            <th>Aplicación</th>
+            <th>Hecho por</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (registro of registros(); track registro.id) {
+            <tr>
+              <td data-etiqueta="Fecha" class="celda-fecha">{{ fecha(registro.fecha) }}</td>
+
+              <td data-etiqueta="Cambio" class="celda-cambio">
+                <div>
+                  <p class="registro__descripcion">{{ registro.descripcion }}</p>
+                  <div class="registro__pie">
+                    <span class="etiqueta-tipo">{{ nombreTipo(registro.tipo_objeto) }}</span>
+                    @if (enlace(registro); as destino) {
+                      <a class="enlace-registro" [routerLink]="destino.ruta" [queryParams]="destino.parametros">{{ destino.texto }}</a>
+                    }
+                    @if (tieneDetalle(registro)) {
+                      <button type="button" class="enlace-registro" [attr.aria-expanded]="estaAbierto(registro)"
+                              (click)="alternarDetalle(registro)">
+                        {{ estaAbierto(registro) ? '▾ Ocultar detalle' : '▸ Detalle' }}
+                      </button>
+                    }
+                  </div>
+
+                  <!-- Detalle: cómo estaba y cómo quedó cada campo -->
+                  @if (estaAbierto(registro)) {
+                    @let campos = cambiosDeCampos(registro);
+                    @if (campos.length === 0) {
+                      <p class="detalle__vacio">No hubo cambios en los datos.</p>
+                    } @else {
+                      <!-- Cuadrícula y no tabla: una tabla aquí adentro heredaría los estilos de .tabla -->
+                      <div class="detalle">
+                        <span class="detalle__titulo">Campo</span>
+                        <span class="detalle__titulo">Antes</span>
+                        <span class="detalle__titulo">Después</span>
+                        @for (campo of campos; track campo.campo) {
+                          <span class="detalle__campo">{{ campo.campo }}</span>
+                          <span class="detalle__antes">{{ campo.antes }}</span>
+                          <span class="detalle__despues">{{ campo.despues }}</span>
+                        }
+                      </div>
+                    }
+                  }
+                </div>
+              </td>
+
+              <td data-etiqueta="Aplicación">
+                @if (registro.aplicacion_nombre) {
+                  {{ registro.aplicacion_nombre }}
+                } @else {
+                  <span class="tabla__tenue">—</span>
+                }
+              </td>
+
+              <td data-etiqueta="Hecho por">
+                <span title="{{ registro.correo }}">{{ registro.usuario_nombre ?? registro.correo }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Páginas -->
+    @if (totalPaginas() > 1) {
+      <nav class="paginas" aria-label="Páginas">
+        <button type="button" class="boton boton--secundario" [disabled]="filtros().pagina <= 1 || cargando()"
+                (click)="irAPagina(filtros().pagina - 1)">← Anterior</button>
+        <span>Página {{ filtros().pagina }} de {{ totalPaginas() }}</span>
+        <button type="button" class="boton boton--secundario" [disabled]="filtros().pagina >= totalPaginas() || cargando()"
+                (click)="irAPagina(filtros().pagina + 1)">Siguiente →</button>
+      </nav>
+    }
+  }
+</div>

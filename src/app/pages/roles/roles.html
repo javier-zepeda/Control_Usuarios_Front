@@ -1,0 +1,304 @@
+<div class="contenedor">
+
+  <!-- Título y aplicación -->
+  <div class="cabecera">
+    <div>
+      <h1 class="titulo-pantalla">Roles y permisos</h1>
+      <p class="cabecera__subtitulo">Qué puede hacer cada rol en cada aplicación</p>
+    </div>
+
+    <div class="filtros__selectores">
+      <label for="aplicacion-v2" class="solo-lector">Aplicación</label>
+      <!-- [selected] en cada opción: las aplicaciones llegan después que la URL -->
+      <select id="aplicacion-v2" (change)="cambiarAplicacion(selector.value)" #selector>
+        @for (aplicacion of aplicaciones(); track aplicacion.id) {
+          <option [value]="aplicacion.id" [selected]="aplicacion.id === idAplicacion()">{{ aplicacion.nombre }}{{ aplicacion.activo ? '' : ' (inactiva)' }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (errorCarga()) {
+    <div class="aviso aviso--error aviso-pantalla">
+      {{ errorCarga() }}
+      <button type="button" class="boton boton--secundario" (click)="cargarAplicacion(idAplicacion())">Reintentar</button>
+    </div>
+  } @else if (cargando()) {
+    <div class="tarjeta vacio">Cargando roles…</div>
+  } @else {
+
+    <!-- En pantalla angosta se ve la lista o el detalle, no los dos -->
+    <div class="roles-v2" [class.roles-v2--con-detalle]="rolSeleccionado() !== null">
+
+      <!-- Lista de roles -->
+      <section class="roles-v2__lista">
+        @if (roles().length === 0) {
+          <div class="tarjeta vacio">Esta aplicación no tiene roles.</div>
+        }
+
+        @for (rol of roles(); track rol.id) {
+          <button type="button" class="tarjeta rol-tarjeta"
+                  [class.rol-tarjeta--elegido]="rol.id === idRol()"
+                  [class.rol-tarjeta--inactivo]="!rol.activo"
+                  (click)="elegirRol(rol)">
+            <span class="rol-tarjeta__nombre">
+              {{ rol.nombre }}
+              @if (rol.es_defecto_app) {
+                <span class="pastilla pastilla--azul">Por defecto</span>
+              }
+              @if (!rol.activo) {
+                <span class="pastilla pastilla--gris">Inactivo</span>
+              }
+            </span>
+            @if (rol.descripcion) {
+              <span class="rol-tarjeta__descripcion">{{ rol.descripcion }}</span>
+            }
+            <span class="rol-tarjeta__cifras">
+              <span title="Usuarios activos con este rol">👤 {{ rol.usuarios }}</span>
+              <span title="Permisos del rol">🔑 {{ rol.permisos.length }} permiso(s)</span>
+            </span>
+          </button>
+        }
+
+        @if (puedeEditar()) {
+          <button type="button" class="agregar" (click)="abrirNuevo()">＋ Nuevo rol</button>
+        }
+      </section>
+
+      <!-- Detalle del rol elegido -->
+      <section class="roles-v2__detalle">
+        @if (rolSeleccionado(); as rol) {
+          <button type="button" class="boton boton--secundario roles-v2__volver" (click)="volverALista()">← Roles</button>
+
+          <!-- Datos del rol -->
+          <div class="tarjeta panel">
+            <div class="datos-rol">
+              <div class="datos-rol__titulo">
+                <h2 class="datos-rol__nombre">{{ rol.nombre }}</h2>
+                <span class="datos-rol__cuenta">Lo tienen {{ rol.usuarios }} persona(s) activa(s)</span>
+              </div>
+              @if (rol.activo) {
+                <span class="pastilla pastilla--verde">● Activo</span>
+              } @else {
+                <span class="pastilla pastilla--gris">● Inactivo</span>
+              }
+              @if (puedeEditar()) {
+                <button type="button" class="boton"
+                        [class.boton--peligro]="rol.activo" [class.boton--exito]="!rol.activo"
+                        [disabled]="guardando()" (click)="pedirCambioDeEstado()">
+                  {{ rol.activo ? 'Desactivar' : 'Activar' }}
+                </button>
+              }
+            </div>
+
+            @if (!rol.activo) {
+              <div class="aviso aviso--advertencia datos-rol__aviso">
+                Rol inactivo: quienes lo tienen no reciben sus permisos y no se puede asignar a nadie más.
+              </div>
+            }
+
+            @if (puedeEditar()) {
+              <form class="datos-rol__form" (ngSubmit)="guardarDatos()">
+                <div class="campo">
+                  <label for="rol-nombre-v2">Nombre</label>
+                  <input id="rol-nombre-v2" name="nombre" type="text" maxlength="100" [(ngModel)]="nombreEditado">
+                </div>
+                <div class="campo">
+                  <label for="rol-descripcion-v2">Descripción</label>
+                  <textarea id="rol-descripcion-v2" name="descripcion" rows="2" maxlength="300" [(ngModel)]="descripcionEditada"></textarea>
+                </div>
+                @if (hayDatosNuevos()) {
+                  <div class="por-guardar">
+                    <span class="por-guardar__texto">Cambió el nombre o la descripción</span>
+                    <button type="submit" class="boton boton--principal" [disabled]="guardando()">Guardar datos</button>
+                  </div>
+                }
+              </form>
+            } @else if (rol.descripcion) {
+              <p>{{ rol.descripcion }}</p>
+            }
+
+            @if (avisoDe('datos'); as avisoActual) {
+              <div class="aviso datos-rol__aviso" role="status"
+                   [class.aviso--exito]="avisoActual.tipo === 'exito'"
+                   [class.aviso--error]="avisoActual.tipo === 'error'"
+                   [class.aviso--info]="avisoActual.tipo === 'info'">
+                {{ avisoActual.texto }}
+              </div>
+            }
+          </div>
+
+          <!-- Permisos -->
+          <div class="tarjeta panel">
+            <h2 class="panel__titulo">
+              Permisos de {{ rol.nombre }}
+              <span class="panel__titulo-extra">{{ permisosMarcados().length }} de {{ permisos().length }}</span>
+            </h2>
+
+            @if (grupos().length === 0) {
+              <p class="nota-v2">Esta aplicación no tiene permisos registrados.</p>
+            }
+
+            @for (grupo of grupos(); track grupo.nombre) {
+              <fieldset class="grupo-v2">
+                <legend class="grupo-v2__cabecera">
+                  <span class="grupo-v2__nombre">{{ grupo.nombre }}</span>
+                  <span class="grupo-v2__barra" aria-hidden="true">
+                    <span class="grupo-v2__relleno" [style.width.%]="porcentaje(grupo)"></span>
+                  </span>
+                  <span class="grupo-v2__cuenta">{{ marcadosEnGrupo(grupo) }}/{{ grupo.permisos.length }}</span>
+                  @if (puedeEditarPermisos()) {
+                    <button type="button" class="enlace-v2" [disabled]="guardando()" (click)="marcarGrupo(grupo, true)">Todos</button>
+                    <button type="button" class="enlace-v2" [disabled]="guardando()" (click)="marcarGrupo(grupo, false)">Ninguno</button>
+                  }
+                </legend>
+
+                @for (permiso of grupo.permisos; track permiso.id) {
+                  <div class="permiso-v2">
+                    <button type="button" role="switch" class="interruptor"
+                            [class.interruptor--prendido]="permisosMarcados().includes(permiso.id)"
+                            [attr.aria-checked]="permisosMarcados().includes(permiso.id)"
+                            [attr.aria-label]="permiso.nombre"
+                            [disabled]="!puedeEditarPermisos() || guardando()"
+                            (click)="alternarPermiso(permiso.id)"></button>
+                    <span class="permiso-v2__texto">
+                      <span class="permiso-v2__descripcion">{{ permiso.descripcion || 'Sin descripción' }}</span>
+                      <code class="permiso-v2__codigo">{{ permiso.nombre }}</code>
+                    </span>
+                    @if (puedeEditarPermisos()) {
+                      <button type="button" class="lapiz-v2" [disabled]="guardando()"
+                              (click)="abrirDescripcion(permiso)" [attr.aria-label]="'Cambiar la descripción de ' + permiso.nombre"
+                              title="Cambiar la descripción">✎</button>
+                    }
+                  </div>
+                }
+              </fieldset>
+            }
+
+            @if (avisoDe('permisos'); as avisoActual) {
+              <div class="aviso datos-rol__aviso" role="status"
+                   [class.aviso--exito]="avisoActual.tipo === 'exito'"
+                   [class.aviso--error]="avisoActual.tipo === 'error'"
+                   [class.aviso--info]="avisoActual.tipo === 'info'">
+                {{ avisoActual.texto }}
+              </div>
+            }
+
+            @if (puedeEditarPermisos() && hayCambiosEnPermisos()) {
+              <div class="por-guardar por-guardar--fija">
+                <span class="por-guardar__texto">Tiene cambios sin guardar en los permisos</span>
+                <button type="button" class="boton boton--secundario" [disabled]="guardando()" (click)="deshacerPermisos()">Deshacer</button>
+                <button type="button" class="boton boton--principal" [disabled]="guardando()" (click)="pedirGuardarPermisos()">
+                  {{ guardando() ? 'Guardando…' : 'Guardar permisos' }}
+                </button>
+              </div>
+            }
+          </div>
+
+          <!-- Actividad del rol -->
+          @if (puedeVerBitacora()) {
+            <div class="tarjeta panel">
+              <h2 class="panel__titulo">Actividad</h2>
+              @if (cambios().length === 0) {
+                <p class="nota-v2">Todavía no hay cambios registrados para este rol.</p>
+              } @else {
+                <ol class="actividad">
+                  @for (cambio of cambios(); track cambio.id) {
+                    <li class="actividad__punto">
+                      <span class="actividad__fecha">{{ fecha(cambio.fecha) }}</span>
+                      {{ cambio.descripcion }}
+                      <span class="actividad__autor">por {{ cambio.usuario_nombre || cambio.correo }}</span>
+                    </li>
+                  }
+                </ol>
+              }
+            </div>
+          }
+        } @else {
+          <div class="tarjeta vacio roles-v2__sin-eleccion">
+            <span class="roles-v2__icono" aria-hidden="true">🛡</span>
+            Elija un rol de la lista para ver y cambiar sus permisos.
+          </div>
+        }
+      </section>
+    </div>
+  }
+</div>
+
+<!-- Ventana: nuevo rol -->
+@if (nuevoAbierto()) {
+  <div class="fondo-dialogo" (click)="cerrarNuevo()">
+    <form class="dialogo formulario" role="dialog" aria-labelledby="titulo-nuevo-rol-v2"
+          (click)="$event.stopPropagation()" (ngSubmit)="crearRol()">
+      <h2 id="titulo-nuevo-rol-v2" class="dialogo__titulo">Nuevo rol</h2>
+      <p class="dialogo__nota">Se crea activo y sin permisos. Después de crearlo, prenda sus permisos.</p>
+
+      <div class="campo">
+        <label for="nuevo-nombre-rol-v2">Nombre</label>
+        <input id="nuevo-nombre-rol-v2" name="nombre" type="text" maxlength="100" [(ngModel)]="nuevoNombre" required>
+      </div>
+      <div class="campo">
+        <label for="nueva-descripcion-rol-v2">Descripción (opcional)</label>
+        <textarea id="nueva-descripcion-rol-v2" name="descripcion" rows="3" maxlength="300" [(ngModel)]="nuevaDescripcion"></textarea>
+      </div>
+
+      @if (erroresNuevo().length > 0) {
+        <div class="aviso aviso--error errores" role="alert">
+          @for (error of erroresNuevo(); track error) {
+            <div>{{ error }}</div>
+          }
+        </div>
+      }
+
+      <div class="dialogo__botones">
+        <button type="button" class="boton boton--secundario" (click)="cerrarNuevo()" [disabled]="guardando()">Cancelar</button>
+        <button type="submit" class="boton boton--principal" [disabled]="guardando()">
+          {{ guardando() ? 'Creando…' : 'Crear rol' }}
+        </button>
+      </div>
+    </form>
+  </div>
+}
+
+<!-- Ventana: descripción de un permiso -->
+@if (permisoEnEdicion(); as permiso) {
+  <div class="fondo-dialogo" (click)="cerrarDescripcion()">
+    <form class="dialogo formulario" role="dialog" aria-labelledby="titulo-permiso-v2"
+          (click)="$event.stopPropagation()" (ngSubmit)="guardarDescripcion()">
+      <h2 id="titulo-permiso-v2" class="dialogo__titulo">Descripción de <code>{{ permiso.nombre }}</code></h2>
+      <p class="dialogo__nota">La descripción es del permiso: el cambio se ve en todos los roles de la aplicación.</p>
+
+      <div class="campo">
+        <label for="descripcion-permiso-v2">Descripción</label>
+        <textarea id="descripcion-permiso-v2" name="descripcion" rows="3" maxlength="300" [(ngModel)]="descripcionPermiso"></textarea>
+      </div>
+
+      @if (erroresPermiso().length > 0) {
+        <div class="aviso aviso--error errores" role="alert">
+          @for (error of erroresPermiso(); track error) {
+            <div>{{ error }}</div>
+          }
+        </div>
+      }
+
+      <div class="dialogo__botones">
+        <button type="button" class="boton boton--secundario" (click)="cerrarDescripcion()" [disabled]="guardando()">Cancelar</button>
+        <button type="submit" class="boton boton--principal" [disabled]="guardando()">Guardar</button>
+      </div>
+    </form>
+  </div>
+}
+
+<!-- Ventana de confirmación -->
+@if (confirmacion(); as pregunta) {
+  <div class="fondo-dialogo" (click)="confirmacion.set(null)">
+    <div class="dialogo" role="dialog" aria-labelledby="titulo-confirmar-rol-v2" (click)="$event.stopPropagation()">
+      <h2 id="titulo-confirmar-rol-v2" class="dialogo__titulo">{{ pregunta.titulo }}</h2>
+      <p>{{ pregunta.texto }}</p>
+      <div class="dialogo__botones">
+        <button type="button" class="boton boton--secundario" (click)="confirmacion.set(null)">Cancelar</button>
+        <button type="button" class="boton boton--principal" (click)="confirmar()">{{ pregunta.boton }}</button>
+      </div>
+    </div>
+  </div>
+}

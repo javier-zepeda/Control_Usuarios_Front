@@ -1,0 +1,147 @@
+<div class="contenedor">
+
+  <!-- Título y acción principal -->
+  <div class="cabecera">
+    <div>
+      <h1 class="titulo-pantalla">Usuarios</h1>
+      <p class="cabecera__subtitulo">Quién entra a qué aplicación</p>
+    </div>
+
+    @if (puedeCrear()) {
+      <button type="button" class="boton boton--principal" (click)="abrirNuevo()">
+        <span aria-hidden="true">＋</span> Nuevo usuario
+      </button>
+    }
+  </div>
+
+  <!-- Números de resumen: al hacer clic filtran la lista -->
+  <div class="resumen">
+    <button type="button" class="resumen__numero"
+            [class.resumen__numero--elegido]="filtroActivo() === true && !soloSinAcceso()" (click)="verActivos()">
+      <span class="resumen__etiqueta">Activos</span>
+      <span class="resumen__valor">{{ totalActivos() }}</span>
+    </button>
+    <button type="button" class="resumen__numero"
+            [class.resumen__numero--elegido]="filtroActivo() === false" (click)="verInactivos()">
+      <span class="resumen__etiqueta">Inactivos</span>
+      <span class="resumen__valor">{{ totalInactivos() }}</span>
+    </button>
+    <button type="button" class="resumen__numero resumen__numero--aviso"
+            [class.resumen__numero--elegido]="soloSinAcceso()" (click)="verSinAcceso()">
+      <span class="resumen__etiqueta">Activos sin acceso</span>
+      <span class="resumen__valor">{{ totalSinAcceso() }}</span>
+    </button>
+    <div class="resumen__numero">
+      <span class="resumen__etiqueta">Aplicaciones</span>
+      <span class="resumen__valor">{{ aplicaciones().length }}</span>
+    </div>
+  </div>
+
+  <!-- Lista -->
+  <section class="tarjeta lista-v2">
+    <div class="lista-v2__filtros">
+      <div class="lista-v2__busqueda">
+        <label for="busqueda-v2" class="solo-lector">Buscar usuario</label>
+        <span class="lista-v2__lupa" aria-hidden="true">⌕</span>
+        <input id="busqueda-v2" type="search" placeholder="Buscar por nombre o correo"
+               [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+      </div>
+
+      <label for="aplicacion-v2" class="solo-lector">Filtrar por aplicación</label>
+      <select id="aplicacion-v2" [ngModel]="filtroAplicacion()" (ngModelChange)="cambiarAplicacion($event)">
+        <option [ngValue]="null">Todas las aplicaciones</option>
+        @for (aplicacion of aplicaciones(); track aplicacion.id) {
+          <option [ngValue]="aplicacion.id">{{ aplicacion.nombre }}</option>
+        }
+      </select>
+
+      @if (filtroActivo() !== null || soloSinAcceso()) {
+        <button type="button" class="boton boton--secundario" (click)="verTodos()">Ver todos</button>
+      }
+    </div>
+
+    @if (errorCarga()) {
+      <div class="aviso aviso--error">
+        {{ errorCarga() }}
+        <button type="button" class="boton boton--secundario" (click)="cargarUsuarios()">Reintentar</button>
+      </div>
+    } @else if (cargando() && usuarios().length === 0) {
+      <p class="lista-v2__vacio">Cargando usuarios…</p>
+    } @else if (usuariosVisibles().length === 0) {
+      <p class="lista-v2__vacio">No hay usuarios que coincidan.</p>
+    } @else {
+      <p class="lista-v2__total">{{ usuariosVisibles().length }} usuario(s)</p>
+
+      <ul class="personas">
+        @for (usuario of usuariosVisibles(); track usuario.id) {
+          <li>
+            <a class="persona" [class.persona--inactiva]="!usuario.activo" [routerLink]="['/usuarios', usuario.id]">
+              <span class="avatar" [class]="usuario.activo ? color(usuario.id) : 'avatar--apagado'">
+                {{ iniciales(usuario.nombre) }}
+              </span>
+
+              <span class="persona__datos">
+                <span class="persona__nombre">{{ usuario.nombre }}</span>
+                <span class="persona__correo">{{ usuario.correo }}</span>
+              </span>
+
+              <span class="persona__aplicaciones">
+                @if (!usuario.activo) {
+                  <span class="pastilla pastilla--gris">Inactivo</span>
+                } @else if (usuario.aplicaciones.length === 0) {
+                  <span class="pastilla pastilla--ambar">⚠ Sin acceso</span>
+                } @else {
+                  @for (app of primerasAplicaciones(usuario); track app.id) {
+                    <span class="pastilla" [class]="color(app.id)">{{ app.nombre }}</span>
+                  }
+                  @if (aplicacionesDeMas(usuario) > 0) {
+                    <span class="pastilla pastilla--gris" [title]="nombresAplicaciones(usuario)">+{{ aplicacionesDeMas(usuario) }}</span>
+                  }
+                }
+              </span>
+
+              <span class="persona__flecha" aria-hidden="true">›</span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>
+
+<!-- Ventana: nuevo usuario -->
+@if (formularioAbierto()) {
+  <div class="fondo-dialogo" (click)="cerrarFormulario()">
+    <form class="dialogo formulario" role="dialog" aria-labelledby="titulo-nuevo-v2"
+          (click)="$event.stopPropagation()" (ngSubmit)="crearUsuario()">
+      <h2 id="titulo-nuevo-v2" class="dialogo__titulo">Nuevo usuario</h2>
+      <p class="dialogo__nota">Entra con su cuenta de Microsoft. Después de crearlo, en su ficha le da acceso a las aplicaciones.</p>
+
+      <div class="campo">
+        <label for="nuevo-correo-v2">Correo</label>
+        <input id="nuevo-correo-v2" name="correo" type="email" placeholder="nombre@codaca.com.gt"
+               [(ngModel)]="correo" required>
+      </div>
+
+      <div class="campo">
+        <label for="nuevo-nombre-v2">Nombre completo</label>
+        <input id="nuevo-nombre-v2" name="nombre" type="text" [(ngModel)]="nombre" required>
+      </div>
+
+      @if (erroresFormulario().length > 0) {
+        <div class="aviso aviso--error errores" role="alert">
+          @for (error of erroresFormulario(); track error) {
+            <div>{{ error }}</div>
+          }
+        </div>
+      }
+
+      <div class="dialogo__botones">
+        <button type="button" class="boton boton--secundario" (click)="cerrarFormulario()" [disabled]="guardando()">Cancelar</button>
+        <button type="submit" class="boton boton--principal" [disabled]="guardando()">
+          {{ guardando() ? 'Creando…' : 'Crear usuario' }}
+        </button>
+      </div>
+    </form>
+  </div>
+}

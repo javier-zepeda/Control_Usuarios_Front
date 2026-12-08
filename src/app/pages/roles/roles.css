@@ -1,0 +1,294 @@
+/* Solo de Roles y permisos (lo compartido está en ../compartido.css) */
+
+/* La pantalla mide su propio ancho (para las container queries) */
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+/* ── Lista a la izquierda, detalle a la derecha ────────────────────────── */
+.roles-v2 {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.roles-v2__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.roles-v2__volver {
+  display: none;            /* solo con poco espacio */
+  margin-bottom: 12px;
+}
+
+.roles-v2__sin-eleccion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.roles-v2__icono {
+  font-size: 36px;
+}
+
+/* ── Tarjeta de cada rol ───────────────────────────────────────────────── */
+.rol-tarjeta {
+  width: 100%;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--texto);
+  cursor: pointer;
+  border-left: 4px solid transparent;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.rol-tarjeta:hover {
+  border-color: var(--rojo-intenso);
+}
+
+.rol-tarjeta--elegido {
+  border-color: var(--rojo-intenso);
+  border-left-color: var(--rojo-intenso);
+  box-shadow: 0 0 0 2px rgba(204, 34, 41, 0.15);
+}
+
+.rol-tarjeta--inactivo .rol-tarjeta__nombre {
+  color: var(--texto-tenue);
+}
+
+.rol-tarjeta__nombre {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-weight: 600;
+}
+
+.rol-tarjeta__descripcion {
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+.rol-tarjeta__cifras {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--texto-tenue);
+}
+
+/* ── Datos del rol ─────────────────────────────────────────────────────── */
+.datos-rol {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.datos-rol__titulo {
+  flex: 1;
+  min-width: 180px;
+}
+
+.datos-rol__nombre {
+  margin: 0;
+  font-size: 22px;
+}
+
+.datos-rol__cuenta {
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+.datos-rol__form {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.datos-rol__aviso {
+  margin-top: 12px;
+}
+
+.nota-v2 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--texto-secundario);
+}
+
+/* ── Grupos de permisos ────────────────────────────────────────────────── */
+.grupo-v2 {
+  margin: 0 0 18px;
+  padding: 0;
+  border: none;
+}
+
+.grupo-v2__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.grupo-v2__nombre {
+  font-weight: 700;
+  text-transform: capitalize;
+  min-width: 90px;
+}
+
+.grupo-v2__barra {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--borde-suave);
+  overflow: hidden;
+}
+
+.grupo-v2__relleno {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--rojo-intenso);
+  transition: width 0.2s;
+}
+
+.grupo-v2__cuenta {
+  font-size: 13px;
+  color: var(--texto-tenue);
+  font-variant-numeric: tabular-nums;
+}
+
+.enlace-v2 {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--rojo-intenso);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.enlace-v2:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Un permiso con su interruptor ─────────────────────────────────────── */
+.permiso-v2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px;
+  border-radius: var(--radio);
+}
+
+.permiso-v2:hover {
+  background: #fafafa;
+}
+
+.permiso-v2__texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.permiso-v2__descripcion {
+  font-size: 14px;
+}
+
+.permiso-v2__codigo {
+  font-size: 12px;
+  color: var(--texto-tenue);
+}
+
+.interruptor {
+  flex: none;
+  position: relative;
+  width: 40px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: #d5d5d5;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.interruptor::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--blanco);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: left 0.15s;
+}
+
+.interruptor--prendido {
+  background: var(--rojo-intenso);
+}
+
+.interruptor--prendido::after {
+  left: 21px;
+}
+
+.interruptor:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.lapiz-v2 {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: var(--radio);
+  background: transparent;
+  color: var(--texto-tenue);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.lapiz-v2:hover:not(:disabled) {
+  border-color: var(--borde);
+  color: var(--rojo-intenso);
+}
+
+/* La barra de guardar permisos se queda pegada abajo mientras se baja */
+.por-guardar--fija {
+  position: sticky;
+  bottom: 12px;
+  box-shadow: var(--sombra-elevada);
+}
+
+/* ── Poco espacio: lista o detalle ─────────────────────────────────────── */
+@container (max-width: 760px) {
+  .roles-v2 {
+    grid-template-columns: 1fr;
+  }
+
+  .roles-v2--con-detalle .roles-v2__lista,
+  .roles-v2:not(.roles-v2--con-detalle) .roles-v2__detalle {
+    display: none;
+  }
+
+  .roles-v2__volver {
+    display: inline-flex;
+  }
+}
