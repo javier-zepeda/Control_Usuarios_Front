@@ -1,9 +1,8 @@
-// Ambiente local (ng serve). Reemplaza a environment.ts al compilar en modo
-// development (ver fileReplacements en angular.json).
+// Ambiente QA (npm run build:qa)
 export const environment = {
     produccion: false,
-    urlApi: 'http://localhost:3200',
-    urlPortal: 'http://localhost:4200',
+    urlApi: '',      // PENDIENTE: URL del back de QA en Railway (cuando se cree el servicio)
+    urlPortal: 'https://portalcodacafront-qa.up.railway.app',
 
     // Login con Microsoft: mismo registro de aplicación que el Portal y Pases.
     // No son secretos (cualquiera los ve en el navegador).
